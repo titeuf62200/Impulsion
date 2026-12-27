@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-assets = {'index.html','daily.js','coach.js','personal.js','studio.js','studio.css','alerts.js','embleme-impulsion.webp','logo-impulsion.webp'}
+assets = {'index.html','daily.js','pictos.js','coach.js','personal.js','studio.js','studio.css','alerts.js','embleme-impulsion.webp','logo-impulsion.webp'}
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
     for width in (360,1280):
@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         screen('home')
         page.get_by_text('Choisir mes sports').click()
         screen('choices')
-        page.select_option('#coachSport','Vélo')
+        page.locator('[data-sport="Vélo"]').click()
         page.select_option('#coachTempo','Fractionné modéré')
         page.get_by_text('Bras',exact=True).click()
         page.get_by_text('Actualiser mon programme').click()
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         assert js("session().exercises.some(e=>e.name==='Curl haltères') && session().prescription.interval")
         page.get_by_text('Changer aujourd’hui').click()
         page.select_option('#dayMode','cardio')
-        page.select_option('#daySport','Rameur')
+        page.locator('[data-sport="Rameur"]').click()
         page.get_by_text('Appliquer à cette date').click()
         assert js("!session().exercises.length && session().prescription.sport==='Rameur'")
         page.locator('.aerobic button').click()

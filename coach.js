@@ -135,7 +135,7 @@ function coachSettings(){
   <form onsubmit="saveCoach(event)">
   <label for="coachMode">Répartition</label><select id="coachMode"><option value="auto">Selon mon objectif</option>
   ${['mixed','strength','cardio'].map(k=>`<option value="${k}" ${pref.mode===k?'selected':''}>${modes[k]}</option>`).join('')}</select>
-  <div class="fields"><label>Cardio<select id="coachSport">${options45(sports,pref.sport)}</select></label>
+  ${cardioChooser('coachSport',pref.sport)}<div>
   <label>Rythme<select id="coachTempo">${options45(tempos,pref.tempo)}</select></label></div>
   <p>Mes priorités · plusieurs choix possibles</p><div class="chipList">${areas.map(x=>`<label><input type="checkbox" name="zone" value="${x}" ${pref.areas.includes(x)?'checked':''}><span>${x}</span></label>`).join('')}</div>
   <p class="muted">Les priorités alternent. Les jambes restent au programme régulièrement, même avec une priorité haut du corps. Modifie la séance du jour si tu préfères autre chose.</p>
@@ -170,7 +170,7 @@ function changePanel(t,c){
   <form onsubmit="applyToday(event)">
   <label>Format<select id="dayMode">${Object.entries(modes).map(([v,n])=>`<option value="${v}" ${v===c.mode?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>Zone prioritaire<select id="dayArea">${options45(areas,c.area)}</select></label>
-  <div class="fields"><label>Cardio<select id="daySport">${options45(sports,c.sport)}</select></label>
+  ${cardioChooser('daySport',c.sport)}<div>
   <label>Rythme<select id="dayTempo">${options45(tempos,tempos[+!!c.interval])}</select></label></div>
   <div class="actions"><button class="btn">Appliquer à cette date</button>${p.dayCoach?.[selected]?'<button type="button" class="pill" onclick="applyToday(null)">Plan initial</button>':''}</div></form></details>`;
 }

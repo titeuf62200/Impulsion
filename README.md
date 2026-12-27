@@ -1,7 +1,8 @@
-# IMPULSION V4.5.1 — Coaching, performances et santé
+# IMPULSION V4.5.2 — Coaching, performances et santé
 
 ## Quotidien
 
+- **Sport** affiche six choix de cardio et des silhouettes par famille de mouvements. Ces illustrations aident à choisir un exercice, sans enseigner la technique. La pause est mémorisée par profil et la réduction des animations de l’appareil est respectée.
 - **Profil** permet de créer, choisir ou ajouter un profil local. L’adresse est facultative et ne sert pas à se connecter. Les sauvegardes peuvent contenir des photos et des données sensibles. Ne les partagez pas. Seuls les fichiers de confiance doivent être importés.
 - **Accueil** démarre le chronomètre du jour. Le temps écoulé est calculé même après rechargement. Pause, reprise et fin se trouvent dans Sport. Un carnet par date, une minuterie active par profil.
 - **Nutrition → Recettes → Dans mon frigo** combine les ingrédients reconnus dans le stock saisi ou dans les goûts cochés. Les suggestions sont des assemblages simples sans filtrage des allergies. Le modèle expérimental Xenova/detr-resnet-50 (environ 43 Mo hors moteur) propose pomme, orange, banane, brocoli et carotte. Le moteur et les poids viennent de jsDelivr et Hugging Face. Validez les propositions avant ajout. La saisie au clavier fonctionne sans ce téléchargement.
@@ -37,7 +38,7 @@ Exemple fictif de format (tous les champs sauf date sont facultatifs) :
 Pas et minutes sont des totaux journaliers, sommeil en heures, calories en kcal, poids en kg, FC en bpm, masse grasse en %, VO₂ max en ml/kg/min. Les mesures fournies remplacent celles de la date, sans cumuler les mêmes jours. Ne pas confondre calories actives, dépense totale et métabolisme basal.
 
 ## Publication et confidentialité
-Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `personal.js`, `coach.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
+Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `personal.js`, `coach.js`, `pictos.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
 
 ## Vérification
 Révision 4.1.1 — Les nouveaux profils démarrent à la date locale. Si l’écriture échoue, l’import Santé et la restauration conservent les anciennes données. Les dates des profils existants restent inchangées.
