@@ -1,4 +1,4 @@
-# IMPULSION V4.2 — Coaching, performances et santé
+# IMPULSION V4.3 — Coaching, performances et santé
 
 ## Quotidien
 
@@ -37,7 +37,7 @@ Exemple fictif de format (tous les champs sauf date sont facultatifs) :
 Pas et minutes sont des totaux journaliers, sommeil en heures, calories en kcal, poids en kg, FC en bpm, masse grasse en %, VO₂ max en ml/kg/min. Les mesures fournies remplacent celles de la date, sans cumuler les mêmes jours. Ne pas confondre calories actives, dépense totale et métabolisme basal.
 
 ## Publication et confidentialité
-Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
+Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
 
 ## Vérification
 Révision 4.1.1 — Les nouveaux profils démarrent à la date locale. Si l’écriture échoue, l’import Santé et la restauration conservent les anciennes données. Les dates des profils existants restent inchangées.
@@ -48,3 +48,15 @@ Les sites GitHub Pages du même domaine partagent le stockage local du navigateu
 
 
 Pour la version 4.2, lancer `python tests/smoke.py` avec Chromium et Playwright Python. Les tests simulent les données de Health Connect côté JavaScript. Le capteur et le client Android ne sont pas testés par cette commande.
+
+## Version 4.3
+
+Les cinq onglets donnent accès au planning dans Accueil, aux recettes et aux courses dans Nutrition, aux performances dans Sport et à la santé dans Suivi. Les profils et historiques précédents restent disponibles sur la même origine et dans le même navigateur.
+
+**Sport** propose un repos de 90 secondes après une série renseignée ou un enchaînement automatique configurable depuis « Cycles et alertes ». Les cycles chronomètrent le temps sans inventer des séries réalisées. La pause de la séance suspend le minuteur. Le bouton de pause du bandeau suspend uniquement le décompte. Les échéances sont enregistrées localement. Un navigateur suspendu, fermé ou en économie d’énergie peut retarder ou empêcher les alertes. Garder la page visible et utiliser un seul onglet. Le service worker affiche les notifications facultatives et ne collecte aucune mesure. Une montre peut relayer les notifications du navigateur selon ses paramètres. Health Connect ne déclenche ni les vibrations ni le départ de séance. Le compagnon hors ligne ne prend pas en charge les notifications web.
+
+**Performances** regroupe les séries complètes des séances terminées par nom, type et date. La courbe en barres couvre au plus douze séances, le record et l’historique couvrent toutes les dates. Les recherches YouTube ne constituent pas une sélection de vidéos validées.
+
+**Courses** exclut les articles cochés du partage, de la copie des manquants et des recherches Carrefour. Les quantités sont à vérifier. L’application ne modifie aucun panier et ne valide aucune commande.
+
+Tester avec `python tests/smoke.py` et `python tests/training.py`. La variable LIVE permet de cibler la version déployée. Utiliser uniquement des données fictives.

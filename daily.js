@@ -30,15 +30,15 @@ function activeDay(){
   return Object.keys(p.training).find(d=>p.training[d]?.started);
 }
 function quickStart(){
-  const day=activeDay()||dateStr(new Date());
-  return `<div class="quick"><button class="pill" onclick="go('profil')">Profil · ${esc(p.name)}</button>
-  <button class="btn" onclick="openWorkout()">${activeDay()?'Séance en cours →':p.training[day]?.done?'Voir ma séance':'Commencer ma séance'}</button></div>`;
+  const day=activeDay()||timerDay()||dateStr(new Date());
+  return `
+  <button class="btn" onclick="openWorkout()">${(activeDay()||timerDay())?'Séance en cours →':p.training[day]?.done?'Voir ma séance':'Commencer ma séance'}</button>`;
 }
 function openWorkout(){
-  selected=activeDay()||dateStr(new Date());
+  selected=activeDay()||timerDay()||dateStr(new Date());
   month=selected.slice(0,7);
   const t=session();
-  if(!t.done&&!t.started&&!t.elapsed)t.started=Date.now();
+  if(!t.done&&!t.started&&!t.elapsed&&!t.interval)t.started=Date.now();
   save();go('sport');
 }
 function elapsedMs(t){return (Number(t.elapsed)||0)+(t.started?Math.max(0,Date.now()-t.started):0)}
@@ -52,17 +52,17 @@ function pauseClock(t){
 }
 function toggleClock(){
   const t=session();
-  if(t.started)pauseClock(t);
-  else if(!t.done&&!activeDay()&&selected===dateStr(new Date()))t.started=Date.now();
+  if(t.started){freezeInterval(t);pauseClock(t);}
+  else if(!t.done&&!activeDay()&&(selected===dateStr(new Date())||t.elapsed)){t.started=Date.now();resumeInterval(t);}
   save();render();
 }
 function timerPanel(){
   const t=session();
-  if(activeDay()&&activeDay()!==selected)return '<button class="btn" onclick="openWorkout()">Retrouver ma séance en cours</button>';
+  if((activeDay()||timerDay())&&(activeDay()||timerDay())!==selected)return '<button class="btn" onclick="openWorkout()">Retrouver ma séance en cours</button>';
   if(!t.started&&!t.elapsed&&(t.done||selected!==dateStr(new Date())))return '';
-  return `<div class="card"><div class="row"><span id="elapsed">${clockText(t)}</span>
+  return `<div class="card clockCard"><div class="row"><span id="elapsed">${clockText(t)}</span>
   ${t.done?'Terminée':`<button class="btn" onclick="toggleClock()">${t.started?'Pause':t.elapsed?'Reprendre':'Démarrer'}</button>`}</div>
-  ${!t.done&&(t.started||t.elapsed)?'<button class="pill" onclick="finish4(true)">Terminer et enregistrer</button>':''}</div>`;
+  ${!t.done&&(t.started||t.elapsed)?'<button class="pill" onclick="finish4(true)">Terminer et enregistrer</button>':''}${t.done?'':intervalPanel(t)}</div>`;
 }
 setInterval(()=>{if($('elapsed')&&p.training[selected]?.started)$('elapsed').textContent=clockText(session())},1000);
 
