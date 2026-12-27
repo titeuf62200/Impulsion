@@ -15,7 +15,7 @@ dependencies {
 // Copy only the reviewed web client, never exports or user profiles.
 val bundleClient by tasks.registering(Sync::class) {
     from(rootProject.projectDir.parentFile) {
-        include("index.html", "daily.js", "studio.js", "studio.css", "embleme-impulsion.webp", "logo-impulsion.webp")
+        include("index.html", "daily.js", "personal.js", "studio.js", "studio.css", "embleme-impulsion.webp", "logo-impulsion.webp")
     }
     into(layout.buildDirectory.dir("generated/impulsion"))
 }

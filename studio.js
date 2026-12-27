@@ -5,7 +5,7 @@ const sections={
   nutrition:{nutrition:'Journal',cuisine:'Recettes',courses:'Courses'},
   sport:{sport:'Séance',progress:'Performances'},
   weight:{weight:'Mesures',connect:'Santé'},
-  profil:{profil:'Profil'}
+  profil:{profil:'Profil',avatar:'Avatar',bilan:'Bilan'}
 };
 const mainTabs=Object.keys(sections).map(id=>{
   const [,icon,label]=tabs.find(t=>t[0]===id);

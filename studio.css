@@ -84,3 +84,43 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #18
 .moveTools .pill{min-height:36px}
 .trainingbox .link{display:inline-block;padding-block:10px}
 @media(min-width:700px){.hero .actions{margin-top:20px}.trainingbox .setrow{max-width:520px}}
+.avatarLink{display:flex;width:100%;border:0;background:#f3f5f8;align-items:center;text-align:left;border-radius:16px;padding:12px;gap:12px;font-weight:750;color:var(--ink);font-size:15px;margin-top:16px}
+.avatarLink>span:nth-child(2){flex:1}
+.avatarLink small{display:block;color:var(--muted);font-weight:500;margin-top:4px}
+#av{padding:0;overflow:hidden}
+#av img{border:0;max-width:100%;max-height:100%}
+.atelier{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start;margin-top:16px}
+.atelier .card{margin:0}
+.mirror{position:sticky;top:88px;z-index:3;display:grid;justify-items:center;gap:14px}
+#previewFace{border-radius:50%;overflow:hidden;width:100%;max-width:216px;aspect-ratio:1;box-shadow:0 0 0 4px white,0 0 0 5px #dee3e7}
+#previewFace>*{width:100%;height:100%;display:block}
+.mirrorTools{display:grid;gap:8px;width:100%}
+.mirrorTools .pill{cursor:pointer;display:grid;place-items:center;margin:0;text-align:center;min-height:40px;font-size:14px}
+.choices fieldset{margin:0 0 16px;padding:0 0 14px;border:0;border-bottom:1px solid var(--line);min-width:0}
+.choices legend{font-weight:750;margin-bottom:10px}
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.palette button{border:1px solid #dfe3e9;border-radius:12px;padding:10px 12px;font-weight:650;font-size:14px;background:white;color:var(--ink);min-height:40px}
+.palette button[aria-pressed=true]:not(.swatch){background:#17202b;color:white}
+.palette .swatch{background:var(--sw);width:38px;min-height:38px;border-radius:50%;padding:0}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px #17202b}
+.nutrients{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.nutrients div{font-size:13px;color:#d4deeb}
+.nutrients b{display:block;font-size:20px;color:white}
+#app .report h1 small{font-size:15px;color:white}
+#app .report p{margin:18px 0 0;font-size:14px}
+.advice p,#personalForm+.muted,#app[data-page=bilan] .card p{line-height:1.55;margin:10px 0}
+.plateRow{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.plateRow strong{font-size:24px;color:var(--accent)}
+.plateRow b{display:block;margin-top:3px}
+#personalForm .actions button{width:100%;margin-bottom:10px}
+#personalForm input,#personalForm select{min-width:0}
+@media(max-width:670px){
+ .atelier{grid-template-columns:minmax(0,1fr);gap:12px}
+ .mirror{top:68px;grid-template-columns:1fr 1fr;gap:14px;box-shadow:0 6px 12px #17202b0d}
+ #previewFace{max-width:158px}
+ .mirrorTools .pill{font-size:12px;padding-inline:5px}
+ .palette{gap:10px}
+ #personalForm .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #personalForm input,#personalForm select{padding-inline:7px}
+}
+@media(max-height:500px){.mirror{position:static}}

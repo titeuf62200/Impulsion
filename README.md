@@ -1,4 +1,4 @@
-# IMPULSION V4.3 — Coaching, performances et santé
+# IMPULSION V4.4 — Coaching, performances et santé
 
 ## Quotidien
 
@@ -37,7 +37,7 @@ Exemple fictif de format (tous les champs sauf date sont facultatifs) :
 Pas et minutes sont des totaux journaliers, sommeil en heures, calories en kcal, poids en kg, FC en bpm, masse grasse en %, VO₂ max en ml/kg/min. Les mesures fournies remplacent celles de la date, sans cumuler les mêmes jours. Ne pas confondre calories actives, dépense totale et métabolisme basal.
 
 ## Publication et confidentialité
-Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
+Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `personal.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
 
 ## Vérification
 Révision 4.1.1 — Les nouveaux profils démarrent à la date locale. Si l’écriture échoue, l’import Santé et la restauration conservent les anciennes données. Les dates des profils existants restent inchangées.
@@ -60,3 +60,9 @@ Les cinq onglets donnent accès au planning dans Accueil, aux recettes et aux co
 **Courses** exclut les articles cochés du partage, de la copie des manquants et des recherches Carrefour. Les quantités sont à vérifier. L’application ne modifie aucun panier et ne valide aucune commande.
 
 Tester avec `python tests/smoke.py` et `python tests/training.py`. La variable LIVE permet de cibler la version déployée. Utiliser uniquement des données fictives.
+
+## Version 4.4
+
+Profil regroupe les informations personnelles, l’avatar et le bilan alimentaire. Le formulaire demande de confirmer le sexe utilisé pour l’équation, le niveau d’activité et l’objectif avant le premier calcul. Le bouton final enregistre et ouvre le bilan. Les anciens repères restent consultables dans les réglages manuels du bilan après le premier calcul. Les photos sont recadrées et réencodées sur l’appareil.
+
+Le bilan utilise Mifflin–St Jeor sur le poids de départ et applique le facteur d’activité sélectionné. Pour une perte de poids, la diminution indicative est de 15 % avec un plafond de 400 kcal. Le maintien conserve la dépense estimée et la prise de masse ajoute 200 kcal. La cible protéique indicative vaut 1,4 g/kg pour deux séances par semaine ou 1,6 g/kg à partir de trois, sur le poids cible en perte ou le poids de départ sinon. Ces choix sont des approximations pour adultes, sans diagnostic médical. Les préférences guident les exemples et ne filtrent pas les allergies.

@@ -6,18 +6,24 @@ async function importPerson(input){
     const file=input.files[0];
     if(!file)return;
     if(file.size>4096)throw Error();
-    const {schema,name,email,weight,goal}=JSON.parse(await file.text());
+    const {schema,name,email,weight,goal,age,height}=JSON.parse(await file.text());
     if(schema!=='impulsion-profile-v1'||typeof name!=='string'||!name.trim()||name.length>60||
       typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email)||email.length>254||
       ![weight,goal].every(n=>Number.isFinite(n)&&n>=30&&n<=350))throw Error();
     if(!input.isConnected)return;
     const match=db.profiles.findIndex(q=>q.email?.toLowerCase()===email.toLowerCase());
+    const dimensions=Number.isInteger(age)&&age>=18&&age<=100&&Number.isInteger(height)&&height>=120&&height<=230;
     if(match>=0){
-      if(confirm('Cette adresse existe déjà. Ouvrir ce profil sans modifier ses mesures ?'))switchProfile(match);
+      if(confirm('Cette adresse existe déjà. Préremplir son formulaire avec les informations du fichier ? L’historique est conservé. Vérifie les champs avant d’enregistrer.')){
+        switchProfile(match);
+        $('pf_name').value=name;$('pf_weight').value=weight;$('pf_goal').value=goal;
+        if(dimensions){$('pf_age').value=age;$('pf_height').value=height}
+        $('personalForm').dataset.dirty='yes';rememberForm();
+      }
       return;
     }
     if(!confirm('Ajouter '+name+' sur cet appareil ? Les autres profils resteront accessibles.'))return;
-    const q=normalize4({...initial(),name,email,weight,goal,objective:goal<weight?'loss':goal>weight?'gain':'maintain'});
+    const q=normalize4({...initial(),name,email,weight,goal,dimensions,imported:true,...(dimensions?{age,height}:{}),objective:goal<weight?'loss':goal>weight?'gain':'maintain'});
     const old=db.current;
     db.current=db.profiles.push(q)-1;
     if(!save()){db.profiles.pop();db.current=old;return}
