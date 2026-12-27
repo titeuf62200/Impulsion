@@ -38,6 +38,22 @@ function weekSignal(d){
   }
   return {low:low||rapid,extra,advice,delta,sleep,recent:recent.length};
 }
+function cardioCap(d,sport){
+  const f=p.fitness;
+  if(f?.breath!=='ease')return Infinity;
+  const sessions=Object.entries(p.training).filter(([date,t])=>date>=f.cardioStart&&date<d&&date<=today&&
+    t.done&&t.prescription?.sport===sport&&t.cardioMin>=10&&t.fatigue!=='high');
+  const times=sessions.map(([,t])=>Number(t.cardioMin)).sort((a,b)=>b-a);
+  return times.length<2?10:Math.min(45,5+5*Math.floor(times[1]/5));
+}
+function gentleStart(name,d){
+  const f=p.fitness;
+  if(!(f?.force==='ease'||(f?.past==='new'&&!f.force)||
+    (Array.isArray(f?.zones)&&f.zones.includes(groupOf(name)))))return false;
+  const dates=new Set(recordRows(name,d).filter(({date,e})=>date>=f.start&&date<=today&&
+    p.training[date].fatigue!=='high'&&validSets(e).some(s=>e.kind==='time'?s.sec>=20:s.reps>=8)).map(r=>r.date));
+  return dates.size<2;
+}
 function dayChoice(d){
   const pref=pref45(),code=work(d),slot=offset(d)%7;
   const signal=weekSignal(d);
@@ -55,22 +71,30 @@ function dayChoice(d){
   }
   if(kit.skip.includes(area)||(area==='Bras'&&['Biceps','Triceps'].every(z=>kit.skip.includes(z))))area='Équilibré';
   const sport=custom?.sport||pref.sport;
-  const interval=(custom?.tempo||pref.tempo)===tempos[1]&&!signal.low;
+  const cap=cardioCap(d,sport),restart=cap===10;
+  const interval=cap>=20&&(custom?.tempo||pref.tempo)===tempos[1]&&!signal.low;
   const short=p.duration==='30 min',mixed=mode==='mixed';
-  const cycles=signal.low?0:mixed?short?2:5:short?6:8;
-  const minutes=interval?10+cycles*2:signal.low?10:Math.max(10,Math.min(short?(mixed?10:30):45,(mixed?short?10:15:short?25:30)+signal.extra));
+  const cycles=restart||signal.low?0:Math.min(Math.floor((cap-10)/2),mixed?short?2:5:short?6:8);
+  const minutes=interval?10+cycles*2:signal.low?10:Math.max(10,Math.min(cap,short?(mixed?10:30):45,(mixed?short?10:15:short?25:30)+signal.extra));
   const cardio=mode==='cardio'||mixed;
-  const technique=mode==='mixed'&&!interval&&!signal.low&&signal.extra<0;
+  const technique=!restart&&mode==='mixed'&&!interval&&!signal.low&&signal.extra<0;
   const title=mode==='rest'?'Récupération':mode==='cardio'?sport+' · '+(interval?'fractionné':'endurance'):area+(mixed?' + '+sport.toLowerCase():'');
-  return {mode,area,sport,kit,interval,minutes,cycles,technique,title,cardio,low:signal.low,short,slot,code,custom:!!custom};
+  return {restart,mode,area,sport,kit,interval,minutes,cycles,technique,title,cardio,low:signal.low,short,slot,code,custom:!!custom};
 }
 function goalFor(name,d,light){
   const previous=recordRows(name,d).find(r=>r.e.kind==='strength'&&validSets(r.e).length);
   if(['Pont fessier','Squat sur chaise','Pompes','Fentes arrière','Dead bug'].includes(name))return 'Poids du corps · 0 kg ajouté';
+  const gentle=gentleStart(name,d);
+  if(gentle&&(!previous||previous.date<p.fitness.start)){
+    if(light)return 'Charge très légère ou repos selon ta fatigue';
+    return p.fitness.past==='regular'?'Reprise · échauffe-toi léger puis ajuste par petits paliers pour garder 3 répétitions en réserve. Laisse de côté tes anciens records.':'Reprise · teste une charge légère et garde 3 répétitions en réserve';
+  }
+  if(!previous&&!light&&['some','regular'].includes(p.fitness?.past))return 'Série d’essai · pars léger, ajuste par petits paliers et garde 2 à 3 répétitions en réserve';
   if(!previous)return 'Première séance · commence très léger, garde 2 à 3 répétitions en réserve';
   const rows=validSets(previous.e),kg=Math.min(...rows.map(s=>+s.kg));
   if(!kg)return 'Commence sans charge si possible, puis ajuste selon ta technique';
   if(light||p.training[previous.date]?.fatigue==='high'||rows.some(s=>s.reps<8))return 'Allège sous '+kg+' kg ou repose-toi';
+  if(gentle)return 'Reprise · reste à '+kg+' kg ou moins et garde 3 répétitions en réserve';
   return 'Repère '+kg+' kg · '+(rows.every(s=>s.reps>=12)?'si facile, teste le plus petit incrément disponible':'vise une répétition de plus si confortable');
 }
 function strengthList(c,d,retained=[]){
@@ -121,7 +145,7 @@ function getSession(){
   const t=p.training[selected]??={checked:[],done:false};
   keepOldRoutine(selected,t);
   if(!recorded(t)&&!t.locked){
-    const c=dayChoice(selected),key=JSON.stringify([c,p.place,p.duration,Object.keys(p.training).filter(d=>d<selected&&p.training[d].done).length]);
+    const c=dayChoice(selected),key=JSON.stringify([c,p.fitness,p.place,p.duration,Object.keys(p.training).filter(d=>d<selected&&p.training[d].done).length]);
     if(t.planKey!==key||!t.exercises){
       t.prescription=c;t.planKey=key;t.exercises=strengthList(c,selected);
     }
@@ -149,6 +173,7 @@ function saveCoach(event){
   render();
 }
 function cardioText(c){
+  if(c.restart)return 'Reprise · 10 min très faciles, à un rythme qui permet de discuter. Ralentis ou arrête-toi si nécessaire.';
   if(c.interval)return '5 min faciles, puis '+c.cycles+' × (30 s soutenues sans sprinter + 90 s faciles), puis 5 min lentes.';
   return c.minutes+' min à allure '+(c.low?'très facile':'modérée')+'. Commence et termine doucement. Tu dois pouvoir parler.';
 }
@@ -378,10 +403,12 @@ function availableMoves(kit,used){
   return catalog.map(x=>x[0]).filter(name=>allowedMove(name,kit)&&!used.has(name));
 }
 function plannedMove(name,n,d,low){
+  const gentle=gentleStart(name,d);
+  if(gentle)n=1;
   const time=catalog.find(c=>c[0]===name)?.[3]==='time';
   const load=gearOf(name).length===0||['Squat sur chaise','Dips','Tractions'].includes(name)
     ?'Poids du corps · 0 kg ajouté':gearOf(name).includes('Élastique')?'Résistance légère · 0 kg ajouté':goalFor(name,d,low);
-  return {id:uid(),name,kind:time?'time':'strength',goal:time?n+' × 20 s · respiration régulière':n+' × 8–12 · '+load,
+  return {id:uid(),name,kind:time?'time':'strength',goal:(gentle?'Départ doux · ':'')+(time?n+' × 20 s · respiration régulière':n+' × 8–12 · '+load),
     sets:Array.from({length:n},()=>({kg:'',reps:'',sec:''}))};
 }
 function matchMoves(list,d,light,retained=[]){

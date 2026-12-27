@@ -1,7 +1,8 @@
-# IMPULSION V4.5.2 — Coaching, performances et santé
+# IMPULSION V4.5.3 — Coaching, performances et santé
 
 ## Quotidien
 
+- **Mon point de départ** distingue parcours, force, souffle et zones à ménager. En reprise, une série par mouvement avant deux jours validés (8 répétitions ou 20 secondes sans forte fatigue). Le plafond cardio par sport commence à 10 min et monte par paliers de 5 min après deux résultats suffisants sans forte fatigue. Fractionné possible à partir de 20 min. Les séances déjà commencées restent inchangées.
 - **Sport** affiche six choix de cardio et des silhouettes par famille de mouvements. Ces illustrations aident à choisir un exercice, sans enseigner la technique. La pause est mémorisée par profil et la réduction des animations de l’appareil est respectée.
 - **Profil** permet de créer, choisir ou ajouter un profil local. L’adresse est facultative et ne sert pas à se connecter. Les sauvegardes peuvent contenir des photos et des données sensibles. Ne les partagez pas. Seuls les fichiers de confiance doivent être importés.
 - **Accueil** démarre le chronomètre du jour. Le temps écoulé est calculé même après rechargement. Pause, reprise et fin se trouvent dans Sport. Un carnet par date, une minuterie active par profil.

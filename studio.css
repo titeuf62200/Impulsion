@@ -208,3 +208,12 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #18
 #movePreview .bean{margin:8px auto;width:125px}
 @media(min-width:700px){.sportTiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:420px){.sportTiles button{font-size:12px}.trainingbox>summary{gap:4px;font-size:14px}.trainingbox[open]>summary .bean{width:68px}}
+
+.fitPanel{margin:18px 0;padding:14px;background:#fcf7ef;border:1px solid #e8dfd3;border-radius:16px}
+.fitPanel summary,.fitPanel legend{font-weight:750;cursor:pointer}
+.fitPanel p{font-size:.9rem;line-height:1.5;color:#53555b}
+.fitPanel fieldset{margin:18px 0 0;padding:0;border:none;min-width:0}
+.fitPanel fieldset div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fitPanel fieldset label{display:flex;align-items:center;gap:6px;background:white;border:1px solid #ddd6cf;padding:10px;border-radius:14px;margin:0;cursor:pointer}
+.fitPanel input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#b4380c}
+.fitPanel label:has(:checked){border-color:#d94c19;background:#ffeadb}

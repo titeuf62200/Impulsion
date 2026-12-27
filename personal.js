@@ -12,13 +12,14 @@ function personValue(k,v){
 function rememberForm(){
   const form=$('personalForm');
   if(!form)return;
-  formDraft={owner:p,dirty:form.dataset.dirty==="yes",fields:[...form.querySelectorAll('[id]')].map(e=>[e.id,e.value]),foods:chosenFoods()};
+  formDraft={owner:p,dirty:form.dataset.dirty==="yes",zones:gentleZones(),fields:[...form.querySelectorAll('[id]')].map(e=>[e.id,e.value]),foods:chosenFoods()};
 }
 function restoreForm(){
   const form=$('personalForm');
   if(!form)return;
   if(formDraft?.owner===p){
     for(const [id,value] of formDraft.fields)if($(id))$(id).value=value;
+    for(const cb of form.querySelectorAll("[data-gentle]"))cb.checked=formDraft.zones.includes(cb.value);
     for(const cb of form.querySelectorAll('[data-food]'))cb.checked=formDraft.foods.includes(cb.value);
     for(const group of form.querySelectorAll('details.foods')){
       const label=group.querySelector('summary');
@@ -48,7 +49,7 @@ function estimate(o){
 }
 function saveProfile(event){
   event.preventDefault();
-  const next={...p,...coachInputs(),name:$('pf_name').value.trim(),email:$('pf_email').value.trim(),foods:chosenFoods(),budget:+$('pf_budget').value};
+  const next={...p,fitness:readFitness(),...coachInputs(),name:$('pf_name').value.trim(),email:$('pf_email').value.trim(),foods:chosenFoods(),budget:+$('pf_budget').value};
   for(const k of ['start','prefs','place','duration','lunch'])next[k]=$('pf_'+k).value;
   if(!next.name){$('pf_name').focus();return}
   if((next.objective==='loss'&&next.goal>=next.weight)||(next.objective==='gain'&&next.goal<=next.weight)){
@@ -225,4 +226,32 @@ function commitPortrait(){
   p.portrait=model;p.photoMode=!!photo;p.avatar=photo||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portraitSvg(model));
   if(!save()){Object.assign(p,previous);return}
   go('profil');
+}
+
+const gentleZones=()=>[...document.querySelectorAll('[data-gentle]:checked')].map(el=>el.value);
+function fitnessPanel(){
+  const f=p.fitness||{};
+  function choice(key,label,items){
+    return `<label for="fit_${key}">${label}</label><select id="fit_${key}">
+      <option value="">Je ne sais pas encore</option>
+      ${Object.entries(items).map(([v,text])=>`<option value="${v}" ${f[key]===v?'selected':''}>${text}</option>`).join('')}</select>`;
+  }
+  return `<details class="fitPanel"><summary>Mon point de départ · facultatif</summary>
+    <p>Ton ressenti suffit. Tu peux changer ces réponses à tout moment.</p>
+    ${choice('past','Mon parcours sportif',{new:'Je découvre',some:'J’ai déjà pratiqué',regular:'J’ai pratiqué régulièrement'})}
+    ${choice('force','Ma force aujourd’hui',{ease:'Je reprends doucement',steady:'Je me sens à l’aise'})}
+    ${choice('breath','Mon souffle aujourd’hui',{ease:'Je reprends doucement',steady:'Je me sens à l’aise'})}
+    <fieldset><legend>Où aller plus doucement ?</legend><div>
+    ${muscleLabels.map(z=>`<label><input type="checkbox" data-gentle value="${z}" ${Array.isArray(f.zones)&&f.zones.includes(z)?'checked':''}><span>${z}</span></label>`).join('')}
+    </div></fieldset>
+    <p>Les zones cochées restent au programme avec une série par exercice pour commencer. Pour le souffle en reprise, on commence par 10 min faciles. Le coach réévalue après deux séances réussies.</p>
+  </details>`;
+}
+function readFitness(){
+  const f={zones:gentleZones()};
+  for(const k of ['past','force','breath'])f[k]=$('fit_'+k).value;
+  const old=p.fitness||{};
+  f.cardioStart=f.breath===old.breath&&old.cardioStart||today;
+  f.start=f.force===old.force&&f.past===old.past&&JSON.stringify(f.zones)===JSON.stringify(old.zones)&&old.start||today;
+  return f;
 }

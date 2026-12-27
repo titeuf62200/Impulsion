@@ -28,6 +28,12 @@ with sync_playwright() as pw:
   page.select_option('#pf_sex','m')
   page.select_option('#pf_factor','1.4')
   page.select_option('#pf_objective','loss')
+  page.click('.fitPanel summary')
+  page.select_option('#fit_past','regular')
+  page.select_option('#fit_force','steady')
+  page.select_option('#fit_breath','ease')
+  page.check('[data-gentle][value=Jambes]')
+  assert page.evaluate('document.body.scrollWidth<=innerWidth')
   page.get_by_role('button',name='Avatar',exact=True).click()
   page.get_by_role('button',name='Ronds',exact=True).click()
   page.get_by_role('button',name='Enregistrer',exact=True).click()
@@ -40,6 +46,21 @@ with sync_playwright() as pw:
   assert 'Cabillaud' in page.inner_text('#app')
   page.reload()
   assert page.evaluate('p.assessed && p.portrait.eyes===1')
+  assert page.evaluate('''()=>{
+    if(p.fitness.zones[0]!=='Jambes'||p.fitness.past!=='regular'||cardioCap(today,'Vélo')!==10)return false;
+    const move=(name)=>plannedMove(name,2,today,false);
+    if(move('Squat sur chaise').sets.length!==1||move('Curl haltères').sets.length!==2)return false;
+    const saved=p.training,fit=p.fitness;
+    p.training={};p.fitness={...fit,start:add(today,-4),cardioStart:add(today,-4),force:'ease'};
+    const curl=()=>move('Curl haltères');
+    const trial=curl().goal.includes('paliers')&&curl().sets.length===1;
+    for(const i of [1,2])p.training[add(today,-i)]={done:true,cardioMin:10,prescription:{sport:'Vélo'},
+      exercises:[{name:'Curl haltères',kind:'strength',sets:[{kg:9,reps:10}]}]};
+    const ok=trial&&curl().sets.length===2&&curl().goal.includes('9 kg')&&move('Squat sur chaise').sets.length===1&&
+      cardioCap(today,'Vélo')===15&&cardioCap(today,'Natation')===10;
+    p.training=saved;p.fitness=fit;
+    return ok;
+  }''')
   assert page.locator('#av img').evaluate('el=>el.naturalWidth>0')
   page.evaluate("go('nutrition')")
   page.get_by_role('button',name='Recettes',exact=True).click()
