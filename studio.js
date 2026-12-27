@@ -3,8 +3,8 @@ let expandedExercise=0;
 const sections={
   home:{home:'Aujourd’hui',calendar:'Planning'},
   nutrition:{nutrition:'Journal',cuisine:'Recettes',courses:'Courses'},
-  sport:{sport:'Séance',progress:'Performances'},
-  weight:{weight:'Mesures',connect:'Santé'},
+  sport:{sport:'Séance',programme:'Plan',progress:'Performances'},
+  weight:{weight:'Mesures',connect:'Santé',journal:'Carnet'},
   profil:{profil:'Profil',avatar:'Avatar',bilan:'Bilan'}
 };
 const mainTabs=Object.keys(sections).map(id=>{
@@ -38,12 +38,14 @@ function organize(app){
     app.prepend(row);
   }
   if(page==='home'){
-    ['Programme du jour','Menu du jour','Conseil du coach','Mes trophées'].forEach((label,i)=>fold(cards[i],label));
-    const hero=app.querySelector('.hero');
+    ['Programme du jour','Évolution de mon poids','Mes trophées'].forEach((label,i)=>fold(cards[i],label));
+    const hero=app.querySelector('.hero');app.querySelector('.row.section').insertAdjacentHTML('afterend',morning());
     if(selected!==dateStr(new Date())){
       hero.querySelector('.actions').firstElementChild.outerHTML='<button class="btn" onclick="go(\'sport\')">Voir cette séance</button>';
     }
   }
+  if(page==='progress')app.querySelector('h1').nextElementSibling.insertAdjacentHTML('afterend',cardioHistory());
+  if(page==='nutrition'||page==='bilan')app.insertAdjacentHTML('beforeend',supplementNote());
   if(page==='cuisine')app.querySelector('details').open=true;
   if(page==='nutrition'){
     for(const card of cards){
@@ -208,15 +210,15 @@ function restAfter(i,j){
   }
   beginInterval(false,j+1);
 }
-function beginInterval(cycles,after=0){
+function beginInterval(cycles,after=0,cardioRounds=0){
   const other=timerDay()||activeDay();
   if(other&&other!==selected){alert('Termine la séance précédente avant de continuer.');return}
   const t=session();
   if(t.done)return;
   if(t.interval&&!t.interval.finished&&!confirm('Remplacer le minuteur en cours ?'))return;
-  const work=p.workSec||90,rest=p.restSec||90;
+  const work=cardioRounds?30:p.workSec||90,rest=cardioRounds?90:p.restSec||90;
   t.started ||= Date.now();
-  t.interval={work,rest,after,round:1,total:cycles?p.rounds||3:1,phase:cycles?'effort':'repos',end:Date.now()+1000*(cycles?work:rest)};
+  t.interval={work,rest,after,round:1,total:cardioRounds||(cycles?p.rounds||3:1),phase:cycles?'effort':'repos',end:Date.now()+1000*(cycles?work:rest)};
   save();render();keepAwake();
 }
 function cancelCue(){

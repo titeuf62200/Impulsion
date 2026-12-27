@@ -9,7 +9,7 @@ with sync_playwright() as pw:
   errors=[]; msgs=[]
   page.on('pageerror',lambda e: errors.append(str(e)))
   page.on('dialog',lambda d:(msgs.append(d.message),d.accept()))
-  if not os.getenv('LIVE'): page.route('**/*',lambda r: r.fulfill(path=root/r.request.url.split('/')[-1]) if r.request.url.split('/')[-1] in ('index.html','daily.js','personal.js','studio.js','studio.css','alerts.js','embleme-impulsion.webp','logo-impulsion.webp') else r.abort())
+  if not os.getenv('LIVE'): page.route('**/*',lambda r: r.fulfill(path=root/r.request.url.split('/')[-1]) if r.request.url.split('/')[-1] in ('index.html','daily.js','coach.js','personal.js','studio.js','studio.css','alerts.js','embleme-impulsion.webp','logo-impulsion.webp') else r.abort())
   page.goto(os.getenv('LIVE','https://localhost/impulsion/index.html'))
   page.set_default_timeout(2500)
   assert page.evaluate('selected===today && document.querySelector(".brand-mark").naturalWidth>0')

@@ -1,10 +1,10 @@
-# IMPULSION V4.4 — Coaching, performances et santé
+# IMPULSION V4.5 — Coaching, performances et santé
 
 ## Quotidien
 
 - **Profil** permet de créer, choisir ou ajouter un profil local. L’adresse est facultative et ne sert pas à se connecter. Les sauvegardes peuvent contenir des photos et des données sensibles. Ne les partagez pas. Seuls les fichiers de confiance doivent être importés.
 - **Accueil** démarre le chronomètre du jour. Le temps écoulé est calculé même après rechargement. Pause, reprise et fin se trouvent dans Sport. Un carnet par date, une minuterie active par profil.
-- **Nutrition → Dans mon frigo** combine les ingrédients reconnus dans le stock saisi ou dans les goûts cochés. Les suggestions sont des assemblages simples sans filtrage des allergies. Le modèle expérimental Xenova/detr-resnet-50 (environ 43 Mo hors moteur) propose pomme, orange, banane, brocoli et carotte. Le moteur et les poids viennent de jsDelivr et Hugging Face. Validez les propositions avant ajout. La saisie au clavier fonctionne sans ce téléchargement.
+- **Nutrition → Recettes → Dans mon frigo** combine les ingrédients reconnus dans le stock saisi ou dans les goûts cochés. Les suggestions sont des assemblages simples sans filtrage des allergies. Le modèle expérimental Xenova/detr-resnet-50 (environ 43 Mo hors moteur) propose pomme, orange, banane, brocoli et carotte. Le moteur et les poids viennent de jsDelivr et Hugging Face. Validez les propositions avant ajout. La saisie au clavier fonctionne sans ce téléchargement.
 - **Santé → Ma balance** accepte les mesures manuelles. L’indice viscéral est propre au fabricant. Les minutes d’exercice importées sont un total journalier et ne déclenchent pas de séance en direct.
 
 ## Démarrer
@@ -37,7 +37,7 @@ Exemple fictif de format (tous les champs sauf date sont facultatifs) :
 Pas et minutes sont des totaux journaliers, sommeil en heures, calories en kcal, poids en kg, FC en bpm, masse grasse en %, VO₂ max en ml/kg/min. Les mesures fournies remplacent celles de la date, sans cumuler les mêmes jours. Ne pas confondre calories actives, dépense totale et métabolisme basal.
 
 ## Publication et confidentialité
-Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `personal.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
+Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `personal.js`, `coach.js`, `studio.js`, `studio.css`, `alerts.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
 
 ## Vérification
 Révision 4.1.1 — Les nouveaux profils démarrent à la date locale. Si l’écriture échoue, l’import Santé et la restauration conservent les anciennes données. Les dates des profils existants restent inchangées.
@@ -66,3 +66,12 @@ Tester avec `python tests/smoke.py` et `python tests/training.py`. La variable L
 Profil regroupe les informations personnelles, l’avatar et le bilan alimentaire. Le formulaire demande de confirmer le sexe utilisé pour l’équation, le niveau d’activité et l’objectif avant le premier calcul. Le bouton final enregistre et ouvre le bilan. Les anciens repères restent consultables dans les réglages manuels du bilan après le premier calcul. Les photos sont recadrées et réencodées sur l’appareil.
 
 Le bilan utilise Mifflin–St Jeor sur le poids de départ et applique le facteur d’activité sélectionné. Pour une perte de poids, la diminution indicative est de 15 % avec un plafond de 400 kcal. Le maintien conserve la dépense estimée et la prise de masse ajoute 200 kcal. La cible protéique indicative vaut 1,4 g/kg pour deux séances par semaine ou 1,6 g/kg à partir de trois, sur le poids cible en perte ou le poids de départ sinon. Ces choix sont des approximations pour adultes, sans diagnostic médical. Les préférences guident les exemples et ne filtrent pas les allergies.
+
+## Version 4.5
+
+- Accueil affiche le programme à la date sélectionnée, le dernier effort enregistré, des indications de récupération et les portions du menu utilisé par Courses.
+- Sport → Plan règle la discipline et les groupes prioritaires du profil. Sport → Séance → Changer aujourd’hui crée une exception locale à la date sélectionnée. Pour préserver les séries déjà saisies, les séances renseignées se modifient mouvement par mouvement.
+- Les objectifs de charge utilisent les séries complètes de la dernière séance terminée du même mouvement. Le premier essai reste léger sans charge arbitraire. Le fractionné propose des intervalles de 30 s soutenues et 90 s faciles. Échauffement et retour au calme se font séparément.
+- La comparaison demande au moins trois pesées dans chacune de deux périodes consécutives de sept jours. Les ajustements d’endurance sont des suggestions limitées en fonction de la récupération et de la régularité. Aucune réduction automatique des calories. Les conseils sur les compléments sont généraux.
+- Suivi → Carnet enregistre le ressenti, une note et une photo facultative par jour. Comparaison libre entre deux dates. Les photos JPEG compressées utilisent le stockage du navigateur et sont incluses dans les exports non chiffrés. Une suppression locale ne supprime pas les copies déjà exportées. Ne jamais déposer de photos ou de sauvegardes dans le dépôt. En cas de manque de place, une sauvegarde refusée conserve les données précédentes.
+- Tests avec données fictives et images de marque via `python tests/coach.py`, en complément des tests de navigation et de minuterie.

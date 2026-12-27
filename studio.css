@@ -124,3 +124,51 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #18
  #personalForm input,#personalForm select{padding-inline:7px}
 }
 @media(max-height:500px){.mirror{position:static}}
+/* Carnet quotidien */
+#app:is([data-page=home],[data-page=programme],[data-page=journal]){background-image:radial-gradient(#8799aa36 .8px,transparent 1px);background-size:15px 15px}
+.sheet{border:1px solid #e4dfd5;background:#fffefa;border-radius:15px;padding:17px;margin:15px 0;box-shadow:0 3px 0 #e8e4da;line-height:1.45}
+.sheet>small,.note small,.ration small{font-size:11px;letter-spacing:.08em;font-weight:800}
+.sheet>small,.ration small{color:#aa3e20}
+.sheet p{margin:10px 0}
+.sheet h2{margin:6px 0}
+.sheet summary{cursor:pointer}
+.sheet details+details{border-top:1px dashed #ded9ce}
+.sheet .fields{margin-block:10px}
+.sheet .fields label{min-width:0}
+.sheet .fields select{padding-inline:6px}
+.sheet .pill{font-size:13px}
+.scrapGrid,.comparePhotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scrapGrid{margin:20px 0 6px}
+.note{position:relative;text-align:left;border:0;color:#1b2c36;box-shadow:0 2px 3px #1622300e;display:grid;align-content:start;gap:7px;padding:20px 10px 15px;border-radius:3px 2px 12px 3px}
+.note:before{content:'';position:absolute;top:-6px;left:34%;width:32%;height:13px;background:#e6d3ad99;transform:rotate(-5deg)}
+.note b{font-size:16px;line-height:1.2}
+.note small{font-size:10px;letter-spacing:.025em}
+.note span{font-size:12px}
+.mint{background:#d9efe8;transform:rotate(-1deg)}
+.peach{background:#ffe5cf;transform:rotate(1deg)}
+.ration{padding:10px 0;border-top:1px dashed #dad9d1;font-size:14px}
+.ration b{display:block;font-size:15px;margin-bottom:3px}
+.planline{display:grid;width:100%;text-align:left;align-items:center;grid-template-columns:64px minmax(0,1fr) 12px;gap:8px;padding:14px 6px;border:0;border-bottom:1px dashed #d1d2cb;background:none;font:inherit;color:var(--ink)}
+.planline small{display:block;font-size:13px;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+.planline span{font-size:13px;color:#596575}
+.planline.marked{background:#fff0df;border-radius:9px}
+.chipList{display:flex;flex-wrap:wrap;gap:7px}
+.chipList label{margin:0;position:relative;cursor:pointer}
+.chipList input{position:absolute;opacity:0;width:1px;height:1px}
+.chipList span{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.chipList input:checked+span{background:var(--ink);color:white}
+.chipList input:focus-visible+span{outline:2px solid var(--accent)}
+.swap{padding:0 15px}
+.swap form{padding-bottom:14px}
+.aerobic{margin-top:12px;background:#eaf3f1;padding:13px;border-radius:12px}
+.comparePhotos figure{padding:6px 6px 12px;background:white;border:1px solid #dedacc;box-shadow:0 3px 6px #15283314;margin:12px 0}
+.comparePhotos img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#f4f4f0}
+.comparePhotos figcaption{font-size:13px;text-align:center;padding-top:5px}
+.comparePhotos select{padding:9px 3px;font-size:14px}
+@media(max-width:450px){.sheet .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding-inline:12px}.subnav button{font-size:13px}}
+.targets{border-top:1px dashed #ded9ce}
+.targetRow{display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:var(--ink)}
+.targetRow span{display:block;color:var(--muted);font-size:14px}
+.trainingbox{scroll-margin-top:94px}
+.lastMove{font-size:13px;border-left:3px solid #ef7141;padding-left:9px}
+.sheet .aerobic input{padding:10px 6px}
