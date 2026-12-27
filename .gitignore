@@ -1,0 +1,16 @@
+*.json
+*.zip
+*.csv
+*.fit
+*.gpx
+*.tcx
+*.db
+*.apk
+*.aab
+*.jks
+*.keystore
+.env*
+.gradle/
+.idea/
+build/
+local.properties
