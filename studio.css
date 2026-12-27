@@ -172,3 +172,13 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #18
 .trainingbox{scroll-margin-top:94px}
 .lastMove{font-size:13px;border-left:3px solid #ef7141;padding-left:9px}
 .sheet .aerobic input{padding:10px 6px}
+.alternatives{margin:2px 0 10px;padding:0 12px;border-radius:12px;background:#e6f4f0;color:#155d51}
+.alternatives .pill{margin:10px 0}
+.alternatives summary{font-size:14px}
+.alternatives .targetRow{border-color:#c5ded8}
+.alternatives .targetRow span{color:#365953;font-size:13px}
+#dayKit{scroll-margin-top:94px}
+#dayKit .actions{margin:10px 0}
+#dayKit .chipList span{font-size:13px}
+#dayKit input[name=skip]:checked+span{background:#953c24}
+.kitInfo{padding:9px 12px;background:#f8edda;border-radius:11px;font-size:13px}

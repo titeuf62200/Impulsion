@@ -1,4 +1,4 @@
-# IMPULSION V4.5 — Coaching, performances et santé
+# IMPULSION V4.5.1 — Coaching, performances et santé
 
 ## Quotidien
 
@@ -75,3 +75,9 @@ Le bilan utilise Mifflin–St Jeor sur le poids de départ et applique le facteu
 - La comparaison demande au moins trois pesées dans chacune de deux périodes consécutives de sept jours. Les ajustements d’endurance sont des suggestions limitées en fonction de la récupération et de la régularité. Aucune réduction automatique des calories. Les conseils sur les compléments sont généraux.
 - Suivi → Carnet enregistre le ressenti, une note et une photo facultative par jour. Comparaison libre entre deux dates. Les photos JPEG compressées utilisent le stockage du navigateur et sont incluses dans les exports non chiffrés. Une suppression locale ne supprime pas les copies déjà exportées. Ne jamais déposer de photos ou de sauvegardes dans le dépôt. En cas de manque de place, une sauvegarde refusée conserve les données précédentes.
 - Tests avec données fictives et images de marque via `python tests/coach.py`, en complément des tests de navigation et de minuterie.
+
+## Version 4.5.1
+
+Dans Sport → Séance, « Matériel et zones du jour » filtre les suggestions de la date et du profil actifs. Le bouton « Sans matériel » désélectionne les équipements. Le choix « Jambes » au repos suspend aussi les suggestions de cardio pour cette date. Les mouvements impliquent parfois plusieurs zones. Le filtre reste indicatif. Les séries renseignées et les exercices personnalisés restent visibles.
+
+Ouvrir « Alternatives » sur un mouvement pour choisir un autre exercice du même groupe. Un remplacement après saisie ajoute un mouvement et conserve les données précédentes. Le menu Modifier permet toujours un choix manuel hors filtre. Vérification avec `python tests/kit.py`.

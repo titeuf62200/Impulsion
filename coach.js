@@ -48,6 +48,12 @@ function dayChoice(d){
   if(p.schedule[d]?.work!=null)mode=!code?'rest':code==='B'?'strength':'mixed';
   let area=p.schedule[d]?.work!=null?split:pref.areas.length?pref.areas[order%pref.areas.length]:split;
   if(custom){mode=custom.mode;area=custom.area}
+  const kit=dailyKit(d);
+  if(kit.skip.includes('Jambes')){
+    if(mode==='mixed')mode='strength';
+    else if(mode==='cardio')mode='rest';
+  }
+  if(kit.skip.includes(area)||(area==='Bras'&&['Biceps','Triceps'].every(z=>kit.skip.includes(z))))area='Équilibré';
   const sport=custom?.sport||pref.sport;
   const interval=(custom?.tempo||pref.tempo)===tempos[1]&&!signal.low;
   const short=p.duration==='30 min',mixed=mode==='mixed';
@@ -56,7 +62,7 @@ function dayChoice(d){
   const cardio=mode==='cardio'||mixed;
   const technique=mode==='mixed'&&!interval&&!signal.low&&signal.extra<0;
   const title=mode==='rest'?'Récupération':mode==='cardio'?sport+' · '+(interval?'fractionné':'endurance'):area+(mixed?' + '+sport.toLowerCase():'');
-  return {mode,area,sport,interval,minutes,cycles,technique,title,cardio,low:signal.low,short,slot,code,custom:!!custom};
+  return {mode,area,sport,kit,interval,minutes,cycles,technique,title,cardio,low:signal.low,short,slot,code,custom:!!custom};
 }
 function goalFor(name,d,light){
   const previous=recordRows(name,d).find(r=>r.e.kind==='strength'&&validSets(r.e).length);
@@ -67,7 +73,7 @@ function goalFor(name,d,light){
   if(light||p.training[previous.date]?.fatigue==='high'||rows.some(s=>s.reps<8))return 'Allège sous '+kg+' kg ou repose-toi';
   return 'Repère '+kg+' kg · '+(rows.every(s=>s.reps>=12)?'si facile, teste le plus petit incrément disponible':'vise une répétition de plus si confortable');
 }
-function strengthList(c,d){
+function strengthList(c,d,retained=[]){
   if(['cardio','rest'].includes(c.mode))return [];
   const home=p.place==='Maison';
   const choices={
@@ -88,16 +94,14 @@ function strengthList(c,d){
   const pattern=sequence[c.area]||[c.area,'Dos','Pectoraux','Tronc'];
   const count=c.low?2:c.short&&c.cardio?2:4;
   const groups=pattern.slice(0,count);
-  if(!c.custom&&c.slot===0&&!groups.includes('Jambes')){
+  if((c.slot===0||c.slot===4)&&!groups.includes('Jambes')&&!c.kit.skip.includes('Jambes')){
     if(count===2&&c.area==='Bras'&&!c.low)groups.push('Jambes');
     else groups[groups.length-1]='Jambes';
   }
-  return groups.map(group=>{
-    const name=choices[group]||group,time=name==='Gainage';
-    const n=c.low||group==='Jambes'&&c.area!=='Jambes'?1:2;
-    return {id:uid(),name,kind:time?'time':'strength',goal:time?n+' × 20 s · respiration régulière':n+' × 8–12 · '+goalFor(name,d,c.low),
-      sets:Array.from({length:n},()=>({kg:'',reps:'',sec:''}))};
-  });
+  return matchMoves(groups.map(group=>({
+    name:choices[group]||group,
+    count:c.low||c.short&&c.cardio&&groups.length>2?1:2
+  })),d,c.low,retained);
 }
 // Old custom routines without scores are still user data.
 function keepOldRoutine(d,t){
@@ -122,7 +126,7 @@ function getSession(){
       t.prescription=c;t.planKey=key;t.exercises=strengthList(c,selected);
     }
   }
-  if(!t.exercises)t.exercises=suggestedExercises(work(selected),selected);
+  if(!t.exercises)t.exercises=strengthList(dayChoice(selected),selected);
   return t;
 }
 function coachSettings(){
@@ -134,7 +138,7 @@ function coachSettings(){
   <div class="fields"><label>Cardio<select id="coachSport">${options45(sports,pref.sport)}</select></label>
   <label>Rythme<select id="coachTempo">${options45(tempos,pref.tempo)}</select></label></div>
   <p>Mes priorités · plusieurs choix possibles</p><div class="chipList">${areas.map(x=>`<label><input type="checkbox" name="zone" value="${x}" ${pref.areas.includes(x)?'checked':''}><span>${x}</span></label>`).join('')}</div>
-  <p class="muted">Les priorités alternent. Un rappel jambes est proposé au début de la semaine. Modifie la séance du jour si tu préfères autre chose.</p>
+  <p class="muted">Les priorités alternent. Les jambes restent au programme régulièrement, même avec une priorité haut du corps. Modifie la séance du jour si tu préfères autre chose.</p>
   <button class="btn">Actualiser mon programme</button></form></details>`;
 }
 function saveCoach(event){
@@ -179,7 +183,7 @@ function applyToday(event){
   p.dayCoach={...old};
   if(event)p.dayCoach[selected]={mode:$('dayMode').value,area:$('dayArea').value,sport:$('daySport').value,tempo:$('dayTempo').value};
   else delete p.dayCoach[selected];
-  const empty={checked:[],done:false,started:t?.started,elapsed:t?.elapsed};
+  const empty={checked:[],done:false,started:t?.started,elapsed:t?.elapsed,planKey:"refresh"};
   const c=dayChoice(selected);empty.prescription=c;empty.exercises=strengthList(c,selected);
   p.training[selected]=empty;expandedExercise=0;
   if(!save()){p.dayCoach=old;p.training[selected]=t;return}
@@ -197,9 +201,11 @@ function jumpToExercise(i){
 }
 function sportNote(t){
   const c=prescription(selected);
-  return changePanel(t,c)+`<section class="card sheet briefing"><small>AVANT DE COMMENCER</small>
+  return kitPanel(t)+changePanel(t,c)+`<section class="card sheet briefing"><small>AVANT DE COMMENCER</small>
   <h2>${esc(c.title)}</h2>
-  ${c.mode==='rest'?'<p>Repos ou marche facile selon ton énergie.</p>':''}
+  ${p.kits?.[selected]?`<p class="kitInfo">${dailyKit(selected).gear.length?esc(dailyKit(selected).gear.join(' · ')):'Sans matériel'}${dailyKit(selected).skip.length?'<br>Au repos · '+esc(dailyKit(selected).skip.join(', ')):''}</p>`:''}
+  ${!t.exercises.length&&['mixed','strength'].includes(c.mode)?'<p>Aucun mouvement compatible. Ajuste tes filtres ou choisis le repos.</p>':''}
+  ${c.mode==='rest'?'<p>Repos selon ton énergie.</p>':''}
   ${t.exercises.length?'<p>Échauffement doux 5 min · '+t.exercises.length+' mouvements. Garde 2 à 3 répétitions en réserve. Repose-toi plus longtemps si nécessaire.</p>':''}
   ${c.technique?'<p>Option technique · pendant 5 min, répète le premier mouvement sans charge ou à charge légère, avec des pauses.</p>':''}
   ${targetsSummary(t)}
@@ -326,4 +332,137 @@ async function saveDayEntry(event){
     render();$('entryStatus').textContent='Journée enregistrée.';
   }catch{alert('Impossible d’importer cette photo. Essaie une image JPEG ou PNG.')}
   finally{btn.disabled=false}
+}
+
+// Equipment and exclusions are specific to one profile and one date.
+const kitLabels=['Haltères','Banc','Machines','Poulie','Élastique','Barre','Barre de traction','Chaise','Barres parallèles'];
+const muscleLabels=['Jambes','Pectoraux','Dos','Épaules','Biceps','Triceps','Tronc'];
+const gearMap={
+  'Développé couché barre':['Barre','Banc'],'Développé couché haltères':['Haltères','Banc'],
+  'Développé incliné haltères':['Haltères','Banc'],'Développé poitrine machine':['Machines'],
+  'Écartés haltères':['Haltères','Banc'],'Pec deck':['Machines'],'Dips':['Barres parallèles'],
+  'Dips assistés':['Machines'],'Extension triceps poulie':['Poulie'],'Barre au front':['Barre','Banc'],
+  'Développé épaules machine':['Machines'],'Élévations latérales':['Haltères'],'Face pull':['Poulie'],
+  'Tractions':['Barre de traction'],'Tractions assistées':['Machines'],'Tirage vertical':['Poulie'],
+  'Tirage horizontal':['Poulie'],'Rowing assis':['Machines'],'Rowing barre':['Barre'],
+  'Curl marteau':['Haltères'],'Curl barre':['Barre'],'Curl pupitre':['Machines'],'Curl poulie':['Poulie'],
+  'Presse à cuisses légère':['Machines'],'Squat sur chaise':['Chaise'],'Goblet squat':['Haltères'],
+  'Leg curl':['Machines'],'Leg extension':['Machines']
+};
+const extraMoves=[
+  ['Squat au poids du corps','Jambes'],['Fente statique','Jambes'],['Squat avec élastique','Jambes'],
+  ['Pompes au mur','Pectoraux'],['Pompes sur les genoux','Pectoraux'],['Développé au sol avec haltères','Pectoraux'],
+  ['Pompes serrées au mur','Triceps'],['Extension triceps avec élastique','Triceps'],
+  ['Curl avec élastique','Biceps'],['Curl en résistance manuelle','Biceps'],['Curl concentration haltère','Biceps'],
+  ['Tirage avec élastique','Dos'],['Tirage en W au sol','Dos'],['Anges inversés au sol','Dos'],
+  ['Élévations latérales avec élastique','Épaules'],['Cercles de bras','Épaules'],['Glissés de bras au mur','Épaules'],
+  ['Gainage latéral','Tronc','time'],['Gainage sur les genoux','Tronc','time']
+];
+for(const [name,group,kind] of extraMoves)catalog.push([name,group,'deux',kind]);
+const gearOf=name=>gearMap[name]||(/haltère/i.test(name)?['Haltères']:/élastique/.test(name)?['Élastique']:[]);
+const groupOf=name=>catalog.find(r=>r[0]===name)?.[1];
+function dailyKit(d){
+  return p.kits?.[d]||{gear:p.place==='Maison'?['Haltères','Chaise']:kitLabels,skip:[]};
+}
+function allowedMove(name,kit){
+  const group=groupOf(name);
+  if(!group||group==='Cardio'||kit.skip.includes(group)||!gearOf(name).every(k=>kit.gear.includes(k)))return false;
+  const also=[];
+  if(/Pompes|Dips|Développé/.test(name))also.push('Épaules','Triceps');
+  if(/Pompes|Dips/.test(name))also.push('Pectoraux');
+  if(/Tirage|Tractions|Rowing/.test(name))also.push('Biceps','Dos');
+  if(/Gainage/.test(name))also.push('Épaules');
+  return !also.some(zone=>kit.skip.includes(zone));
+}
+function availableMoves(kit,used){
+  return catalog.map(x=>x[0]).filter(name=>allowedMove(name,kit)&&!used.has(name));
+}
+function plannedMove(name,n,d,low){
+  const time=catalog.find(c=>c[0]===name)?.[3]==='time';
+  const load=gearOf(name).length===0||['Squat sur chaise','Dips','Tractions'].includes(name)
+    ?'Poids du corps · 0 kg ajouté':gearOf(name).includes('Élastique')?'Résistance légère · 0 kg ajouté':goalFor(name,d,low);
+  return {id:uid(),name,kind:time?'time':'strength',goal:time?n+' × 20 s · respiration régulière':n+' × 8–12 · '+load,
+    sets:Array.from({length:n},()=>({kg:'',reps:'',sec:''}))};
+}
+function matchMoves(list,d,light,retained=[]){
+  const kit=dailyKit(d),used=new Set(retained.map(e=>e.name));
+  const result=[];
+  for(const entry of list){
+    if(used.has(entry.name))continue;
+    const group=groupOf(entry.name);
+    if(kit.skip.includes(group))continue;
+    const compatible=availableMoves(kit,used).filter(n=>groupOf(n)===group);
+    const firstChoice=group==='Jambes'&&compatible.includes('Squat au poids du corps')?'Squat au poids du corps':compatible[0];
+    const name=compatible.includes(entry.name)?entry.name:firstChoice;
+    if(!name)continue;
+    result.push(plannedMove(name,entry.count,d,light));used.add(name);
+  }
+  return result;
+}
+function hasInput(e){
+  return e.sets?.some(s=>['kg','sec','reps'].some(k=>s[k]!=null&&s[k]!==''));
+}
+function kitPanel(t){
+  if(t.done)return '';
+  const kit=dailyKit(selected);
+  const chips=(items,key)=>items.map(n=>`<label><input name="${key}" type="checkbox" value="${n}" ${kit[key].includes(n)?'checked':''}><span>${n}</span></label>`).join('');
+  return `<details class="sheet swap" id="dayKit"><summary>Matériel et zones du jour</summary>
+  <form onsubmit="applyKit(event)">
+  <b>Matériel disponible</b>
+  <div class="actions"><button type="button" class="pill" onclick="selectGear(false)">Sans matériel</button>
+  <button type="button" class="pill" onclick="selectGear(true)">Tout cocher</button></div>
+  <div class="chipList">${chips(kitLabels,'gear')}</div>
+  <p><b>Zones à laisser au repos</b></p>
+  <div class="chipList">${chips(muscleLabels,'skip')}</div>
+  <p class="muted">Pour le ${esc(fmt(selected))} uniquement. Les séries saisies restent visibles. Si tu coches les jambes, le cardio proposé est aussi mis en pause. Certains mouvements sollicitent aussi des muscles secondaires. En cas de douleur, arrête.</p>
+  <div class="actions"><button class="btn">Adapter la séance</button>
+  ${p.kits?.[selected]?'<button type="button" class="pill" onclick="applyKit(null)">Effacer les filtres</button>':''}</div></form></details>`;
+}
+function selectGear(checked){
+  document.querySelectorAll('#dayKit [name=gear]').forEach(el=>el.checked=checked);
+}
+function applyKit(event){
+  event?.preventDefault();
+  const t=session(),old=p.kits;
+  if(t.done)return;
+  if(t.interval&&!t.interval.finished){alert('Arrête le minuteur de série avant de modifier les filtres.');return}
+  const keep=t.exercises.filter(e=>hasInput(e)||!groupOf(e.name));
+  if(t.edited&&!confirm('Recalculer les exercices non renseignés ? Les saisies et mouvements personnalisés seront conservés.'))return;
+  p.kits={...old};
+  if(event){
+    const data=new FormData(event.target);
+    p.kits[selected]={gear:data.getAll('gear'),skip:data.getAll('skip')};
+  }else delete p.kits[selected];
+  const c=dayChoice(selected);
+  const exercises=keep.concat(strengthList(c,selected,keep));
+  const next={...t,prescription:c,exercises,edited:keep.length>0,planKey:"refresh"};
+  if(t.cardioMin||t.distance)next.prescription={...c,sport:t.prescription?.sport,minutes:t.prescription?.minutes,interval:t.prescription?.interval,cardio:true};
+  p.training[selected]=next;
+  if(!save()){p.kits=old;p.training[selected]=t;return}
+  expandedExercise=keep.length<exercises.length?keep.length:0;
+  render();
+}
+function alternativePanel(e,i,t){
+  if(t.done||!groupOf(e.name)||groupOf(e.name)==='Cardio')return '';
+  const kit=dailyKit(selected),used=new Set(t.exercises.map(v=>v.name));
+  const alternatives=availableMoves(kit,used).filter(name=>groupOf(name)===groupOf(e.name));
+  alternatives.sort((a,b)=>Number(gearOf(a).length>0)-Number(gearOf(b).length>0));
+  return `<details class="alternatives"><summary>Alternatives · ${groupOf(e.name)}</summary>
+    <p class="muted">${hasInput(e)?'Les séries déjà saisies sont conservées. Le choix ajoute un mouvement.':'Choisis un mouvement pour remplacer celui-ci.'}</p>
+    ${alternatives.length?alternatives.map(name=>`<button class="targetRow" data-move="${esc(name)}" onclick="swapMove(${i},this.dataset.move)"><b>${esc(name)}</b><span>${gearOf(name).join(' + ')||'Sans matériel'}</span></button>`).join(''):'<p>Aucune autre proposition avec ces filtres. Modifie le matériel ou choisis une autre zone.</p>'}
+    <button class="pill" onclick="editDayKit()">Revoir mes filtres</button></details>`;
+}
+function editDayKit(){
+  $('dayKit').open=true;$('dayKit').scrollIntoView({block:'start'});
+}
+function swapMove(i,name){
+  const t=session(),prev=t.exercises[i];
+  if(t.done||!prev||!allowedMove(name,dailyKit(selected))||groupOf(prev.name)!==groupOf(name))return;
+  const exercises=[...t.exercises],append=hasInput(prev);
+  const move=plannedMove(name,Math.max(1,prev.sets.length),selected,t.prescription?.low);
+  expandedExercise=append?i+1:i;
+  exercises.splice(expandedExercise,append?0:1,move);
+  p.training[selected]={...t,exercises,edited:true};
+  if(!save()){p.training[selected]=t;return}
+  render();jumpToExercise(expandedExercise);
 }
