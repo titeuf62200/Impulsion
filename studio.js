@@ -259,7 +259,7 @@ function tickInterval(){
     document.body.classList.add('timing');
     box.className=c.finished?'ready':c.phase;
     box.innerHTML=`<div><span role="status">${esc(title)}</span><strong id="remaining"></strong></div>
-      ${!c.finished?`<button onclick="pauseCue()" aria-label="${c.end?'Suspendre le minuteur':'Relancer le minuteur'}">${c.end?'Ⅱ':'▶'}</button>`:''}
+      ${!c.finished?`<button onclick="pauseCue()" aria-label="${c.end?'Suspendre le minuteur':'Relancer le minuteur'}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="${c.end?'M3 2h4v12H3zM10 2h4v12h-4z':'M3 1L15 8L3 15Z'}"/></svg></button>`:''}
       ${c.end?'<button onclick="extendCue()">+15 s</button>':''}<button onclick="cancelCue()">${c.finished?'OK':'Arrêter'}</button>`;
     keepAwake();
   }
