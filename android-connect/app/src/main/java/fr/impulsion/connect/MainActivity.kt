@@ -1,6 +1,10 @@
 package fr.impulsion.connect
 
 import android.os.Bundle
+import android.net.Uri
+import android.webkit.*
+import androidx.webkit.WebViewAssetLoader
+import androidx.lifecycle.Lifecycle
 import android.content.Intent
 import android.graphics.Color
 import android.widget.*
@@ -24,10 +28,21 @@ import java.time.Instant
 
 /** Foreground, read-only exporter. No network permission, no background collection. */
 class MainActivity : ComponentActivity() {
+    private var dashboard: WebView? = null
+    private var fileResult: ValueCallback<Array<Uri>>? = null
+    private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        fileResult?.onReceiveValue(uri?.let { arrayOf(it) })
+        fileResult = null
+    }
     private var client: HealthConnectClient? = null
     private lateinit var status: TextView
     private var pendingJson: String? = null
     private val permissions = setOf(
+        HealthPermission.getReadPermission(LeanBodyMassRecord::class),
+        HealthPermission.getReadPermission(BoneMassRecord::class),
+        HealthPermission.getReadPermission(BodyWaterMassRecord::class),
+        HealthPermission.getReadPermission(Vo2MaxRecord::class),
+        HealthPermission.getReadPermission(BasalMetabolicRateRecord::class),
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         HealthPermission.getReadPermission(SleepSessionRecord::class),
@@ -62,6 +77,13 @@ class MainActivity : ComponentActivity() {
         root.addView(status)
         val authorize = Button(this).apply { text = "Choisir mes autorisations"; isEnabled = false }
         val export = Button(this).apply { text = "Exporter les 7 derniers jours"; isEnabled = false }
+        root.addView(Button(this).apply {
+            text = "Ouvrir IMPULSION · espace hors ligne"
+            setOnClickListener { openDashboard() }
+        })
+        root.addView(TextView(this).apply {
+            text = "Espace distinct du navigateur. Dans Santé, active la synchronisation pour ton profil. Retour Android pour quitter. Les scans en ligne et téléchargements ne sont disponibles que sur le site."
+        })
         root.addView(authorize); root.addView(export)
         val scroll = ScrollView(this).apply { addView(root) }; setContentView(scroll)
         if (intent.action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" || intent.action == Intent.ACTION_VIEW_PERMISSION_USAGE) {
@@ -88,6 +110,75 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private val dashboardUrl = "https://appassets.androidplatform.net/assets/index.html"
+
+    private fun openDashboard() {
+        val assets = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        val view = WebView(this)
+        dashboard = view
+        view.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            blockNetworkLoads = true
+        }
+        view.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? =
+                assets.shouldInterceptRequest(r.url)
+            override fun onPageFinished(v: WebView, url: String) {
+                if (url == dashboardUrl) refreshDashboard()
+            }
+        }
+        view.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(v: WebView, callback: ValueCallback<Array<Uri>>,
+                                           params: WebChromeClient.FileChooserParams): Boolean {
+                if (v.url != dashboardUrl) return false
+                fileResult?.onReceiveValue(null)
+                fileResult = callback
+                pickFile.launch(arrayOf("application/json", "text/csv", "image/*"))
+                return true
+            }
+        }
+        setContentView(view)
+        view.loadUrl(dashboardUrl)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshDashboard()
+    }
+
+    private fun refreshDashboard() {
+        val view = dashboard ?: return
+        val hc = client ?: return
+        if (view.url != dashboardUrl) return
+        view.evaluateJavascript("window.syncKey?.() || null") { binding ->
+            if (binding == null || binding == "null" || !binding.matches(Regex("\"[a-z0-9]+\""))) return@evaluateJavascript
+            lifecycleScope.launch {
+                try {
+                    val granted = hc.permissionController.getGrantedPermissions()
+                    val data = readWeek(hc, granted)
+                    if (dashboard === view && view.url == dashboardUrl &&
+                        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        view.evaluateJavascript("window.receiveWeek($binding,$data)", null)
+                    }
+                } catch (_: Exception) {
+                    status.text = "Synchronisation impossible. Vérifie Health Connect."
+                    Toast.makeText(this@MainActivity, status.text, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        dashboard?.destroy()
+        dashboard = null
+        super.onDestroy()
+    }
+
     private suspend fun readWeek(hc: HealthConnectClient, granted: Set<String>): JSONObject {
         val zone = ZoneId.systemDefault()
         val days = JSONArray()
@@ -125,6 +216,26 @@ class MainActivity : ComponentActivity() {
             }
             if (HealthPermission.getReadPermission(BodyFatRecord::class) in granted) {
                 hc.readRecords(ReadRecordsRequest(BodyFatRecord::class, range, ascendingOrder = false, pageSize = 1)).records.firstOrNull()?.let { row.put("bodyFat", it.percentage.value) }
+            }
+            if (HealthPermission.getReadPermission(LeanBodyMassRecord::class) in granted) {
+                hc.readRecords(ReadRecordsRequest(LeanBodyMassRecord::class, range, ascendingOrder = false, pageSize = 1))
+                    .records.firstOrNull()?.let { row.put("leanMass", it.mass.inKilograms) }
+            }
+            if (HealthPermission.getReadPermission(BoneMassRecord::class) in granted) {
+                hc.readRecords(ReadRecordsRequest(BoneMassRecord::class, range, ascendingOrder = false, pageSize = 1))
+                    .records.firstOrNull()?.let { row.put("boneMass", it.mass.inKilograms) }
+            }
+            if (HealthPermission.getReadPermission(BodyWaterMassRecord::class) in granted) {
+                hc.readRecords(ReadRecordsRequest(BodyWaterMassRecord::class, range, ascendingOrder = false, pageSize = 1))
+                    .records.firstOrNull()?.let { row.put("waterMass", it.mass.inKilograms) }
+            }
+            if (HealthPermission.getReadPermission(Vo2MaxRecord::class) in granted) {
+                hc.readRecords(ReadRecordsRequest(Vo2MaxRecord::class, range, ascendingOrder = false, pageSize = 1))
+                    .records.firstOrNull()?.let { row.put("vo2max", it.vo2MillilitersPerMinuteKilogram) }
+            }
+            if (HealthPermission.getReadPermission(BasalMetabolicRateRecord::class) in granted) {
+                hc.readRecords(ReadRecordsRequest(BasalMetabolicRateRecord::class, range, ascendingOrder = false, pageSize = 1))
+                    .records.firstOrNull()?.let { row.put("bmr", it.basalMetabolicRate.inKilocaloriesPerDay) }
             }
             if (row.length() > 1) days.put(row)
         }

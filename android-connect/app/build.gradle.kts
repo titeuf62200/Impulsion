@@ -11,3 +11,14 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.1")
     implementation("androidx.health.connect:connect-client:1.1.0")
 }
+
+// Copy only the reviewed web client, never exports or user profiles.
+val bundleClient by tasks.registering(Sync::class) {
+    from(rootProject.projectDir.parentFile) {
+        include("index.html", "daily.js", "embleme-impulsion.webp", "logo-impulsion.webp")
+    }
+    into(layout.buildDirectory.dir("generated/impulsion"))
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/impulsion"))
+tasks.named("preBuild").configure { dependsOn(bundleClient) }
+dependencies { implementation("androidx.webkit:webkit:1.12.1") }

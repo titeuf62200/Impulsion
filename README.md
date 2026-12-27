@@ -1,4 +1,11 @@
-# IMPULSION V4.1 — Coaching, performances et santé
+# IMPULSION V4.2 — Coaching, performances et santé
+
+## Quotidien
+
+- **Profil** permet de créer, choisir ou ajouter un profil local. L’adresse est facultative et ne sert pas à se connecter. Les sauvegardes peuvent contenir des photos et des données sensibles. Ne les partagez pas. Seuls les fichiers de confiance doivent être importés.
+- **Accueil** démarre le chronomètre du jour. Le temps écoulé est calculé même après rechargement. Pause, reprise et fin se trouvent dans Sport. Un carnet par date, une minuterie active par profil.
+- **Nutrition → Dans mon frigo** combine les ingrédients reconnus dans le stock saisi ou dans les goûts cochés. Les suggestions sont des assemblages simples sans filtrage des allergies. Le modèle expérimental Xenova/detr-resnet-50 (environ 43 Mo hors moteur) propose pomme, orange, banane, brocoli et carotte. Le moteur et les poids viennent de jsDelivr et Hugging Face. Validez les propositions avant ajout. La saisie au clavier fonctionne sans ce téléchargement.
+- **Santé → Ma balance** accepte les mesures manuelles. L’indice viscéral est propre au fabricant. Les minutes d’exercice importées sont un total journalier et ne déclenchent pas de séance en direct.
 
 ## Démarrer
 Ouvrir `index.html` dans un navigateur moderne, idéalement depuis un hébergement HTTPS. Pour un essai sur ordinateur, un serveur HTTP local est possible (`python -m http.server 8000` dans ce dossier). Le projet contient un profil initial générique, à personnaliser dans Profil. Les profils et historiques résident sur le navigateur dans localStorage : ils ne sont pas des comptes authentifiés. La même origine conserve les données des versions antérieures. Exporte régulièrement une sauvegarde et ne la publie jamais.
@@ -19,7 +26,9 @@ Modèle `onnx-community/swin-finetuned-food101-ONNX`, licence Apache-2.0, Transf
 ## Passerelle Android / Health Connect
 Le dossier `android-connect` contient les sources d’une application Android compagnon en lecture seule. Ouvrir ce dossier dans Android Studio avec JDK 17 et SDK Android 36, synchroniser Gradle, puis compiler et tester sur le téléphone. Aucun APK compilé n’est fourni ; les dépendances et la compilation native n’ont pas été validées dans cet environnement.
 
-Sur le téléphone, autoriser Samsung Health à écrire les données souhaitées dans Health Connect. Dans IMPULSION Connect, choisir les autorisations de lecture puis exporter les sept derniers jours. Dans la version web, ouvrir Santé et importer le fichier JSON. Les pas, minutes d’exercice, sommeil, fréquence cardiaque, calories actives/totales, poids et masse grasse sont ciblés selon disponibilité et permissions. L’exporteur n’a pas de permission réseau, ne lit rien en arrière-plan et n’envoie rien automatiquement. Les données de BMR et VO₂ max peuvent être importées via le format JSON mais ne sont pas lues par cet exporteur initial. Les exports Samsung Health bruts ne correspondent pas au format. La synchronisation automatique nécessitera une étape supplémentaire et un backend sécurisé.
+Sur le téléphone, autoriser Samsung Health à écrire les données souhaitées dans Health Connect. Dans IMPULSION Connect, choisir les autorisations de lecture puis exporter les sept derniers jours. Dans la version web, ouvrir Santé et importer le fichier JSON. Les pas, minutes d’exercice, sommeil, fréquence cardiaque, calories actives/totales, poids et masse grasse sont ciblés selon disponibilité et permissions. L’exporteur n’a pas de permission réseau, ne lit rien en arrière-plan et n’envoie rien automatiquement. La passerelle demande aussi, séparément, la masse maigre, osseuse et hydrique, le métabolisme basal et le VO₂ max. Les exports Samsung Health bruts ne correspondent pas au format. Le site web continue de fonctionner par transfert de fichier.
+
+Le projet Android doit rester dans son dossier du dépôt. Gradle y embarque le client web depuis le dossier parent. Le bouton « Ouvrir IMPULSION » ouvre une copie hors ligne dont le stockage est distinct de Chrome. Après autorisation, choisir le profil dans cette copie, puis Santé → Relier ce profil. Au prochain chargement ou retour au premier plan sur ce profil, le compagnon lit les sept derniers jours. Déconnexion depuis Santé ou révocation dans les réglages Android. Les fonctions réseau et téléchargements ne sont pas disponibles dans cette copie. Ce parcours natif reste expérimental et nécessite compilation et validation sur appareil.
 
 Exemple fictif de format (tous les champs sauf date sont facultatifs) :
 ```json
@@ -28,7 +37,7 @@ Exemple fictif de format (tous les champs sauf date sont facultatifs) :
 Pas et minutes sont des totaux journaliers, sommeil en heures, calories en kcal, poids en kg, FC en bpm, masse grasse en %, VO₂ max en ml/kg/min. Les mesures fournies remplacent celles de la date, sans cumuler les mêmes jours. Ne pas confondre calories actives, dépense totale et métabolisme basal.
 
 ## Publication et confidentialité
-Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
+Utiliser un nouveau dépôt dédié, par exemple `impulsion`, sans données personnelles. Déposer `index.html`, `daily.js`, `embleme-impulsion.webp` et `logo-impulsion.webp` à la racine, puis activer GitHub Pages sur la branche principale. Le dossier Android n'est pas nécessaire pour héberger la page web. Ne pas publier de sauvegardes JSON réelles. L’accès partagé à la page ne signifie pas que les données sont synchronisées : les profils restent locaux. Pour une version multi-comptes, prévoir une authentification, un espace de données séparé, des règles d’accès par utilisateur, un consentement et des fonctions d’export/suppression. Aucun serveur distant n’a été déployé.
 
 ## Vérification
 Révision 4.1.1 — Les nouveaux profils démarrent à la date locale. Si l’écriture échoue, l’import Santé et la restauration conservent les anciennes données. Les dates des profils existants restent inchangées.
@@ -36,3 +45,6 @@ Révision 4.1.1 — Les nouveaux profils démarrent à la date locale. Si l’é
 Tests Chromium sur ressources locales à 360 et 1 280 pixels de largeur avec données fictives. Navigation, profil, persistance d’un repas, import Santé valide et invalide, restauration et simulation de stockage plein vérifiés. Compilation Android, inférence Food-101, téléphone physique et hébergement GitHub Pages à vérifier.
 
 Les sites GitHub Pages du même domaine partagent le stockage local du navigateur. Sur un appareil partagé, utiliser des profils de navigateur distincts. Importer uniquement ses propres sauvegardes de confiance.
+
+
+Pour la version 4.2, lancer `python tests/smoke.py` avec Chromium et Playwright Python. Les tests simulent les données de Health Connect côté JavaScript. Le capteur et le client Android ne sont pas testés par cette commande.
