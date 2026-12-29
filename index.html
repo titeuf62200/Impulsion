@@ -128,7 +128,7 @@ function panel(){let o=p.onboarding;if(!o)return '<div class="card"><h2>Mon bila
 profile=function(){return panel()+oldProfile()};
 badges=function(){let o=p.onboarding;return (o?'<div class="card"><h2>Mon engagement</h2><div class="two"><div class="trophy earned">🏅<b>Je me prends en main</b><small>Profil défini</small></div><div class="trophy '+(o.started?'earned':'')+'">🚀<b>Mon aventure commence</b><small>'+(o.started?'Débloqué':E(fmt(p.start)))+'</small>'+(!o.started&&dateStr(new Date())>=p.start?'<button class="btn" onclick="impStart()">Je démarre !</button>':'')+'</div></div></div>':'')+oldBadges()};
 allowedMove=function(n,k){return oldAllowed(n,k)&&!(p.onboarding?.avoid||[]).some(x=>n.toLowerCase().includes(x.toLowerCase()))};
-availableMoves=function(k,u){let a=oldAvailable(k,u),likes=p.onboarding?.likes||[];return a.sort((x,y)=>Number(likes.some(z=>y.toLowerCase().includes(z.toLowerCase())))-Number(likes.some(z=>x.toLowerCase().includes(z.toLowerCase())))};
+availableMoves=function(k,u){let a=oldAvailable(k,u),likes=p.onboarding?.likes||[];return a.sort((x,y)=>Number(likes.some(z=>y.toLowerCase().includes(z.toLowerCase())))-Number(likes.some(z=>x.toLowerCase().includes(z.toLowerCase()))))};
 render=function(){oldRender();if(p.fresh&&!p.onboarding&&!p.onboardingDraft&&!dialog?.open){setTimeout(()=>{if(p.fresh&&!p.onboarding&&!p.onboardingDraft&&!dialog?.open)open()},0)}};
 })();
 </script><script>save();render();
